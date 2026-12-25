@@ -1,0 +1,41 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Pipeline / Physical AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#152e42;font:14px Arial;min-width:1060px}header{background:#102c40;color:white;padding:19px 5%;letter-spacing:2px;font-weight:bold}header span{float:right;color:#79e3be}main{width:90%;max-width:1400px;margin:auto}h1{font-size:32px;letter-spacing:-1px;margin:26px 0 8px}p{line-height:1.55;color:#526473;margin:7px 0 16px}button,select{cursor:pointer;background:white;border:1px solid #ced8de;border-radius:6px;padding:10px 12px;color:inherit;font:inherit}button:hover,tr:hover{background:#ecf7f5}#csv{float:right;background:#116757;color:white;border:0}section,aside,article{background:white;border:1px solid #dde4e8;border-radius:10px;padding:19px}section{display:flex;align-items:center;gap:22px;margin:18px 0}input{accent-color:#117663;vertical-align:middle}label{white-space:nowrap}div.grid{display:grid;grid-template-columns:2.2fr 1fr;gap:16px}article{padding:0;overflow:hidden}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:15px 11px;border-bottom:1px solid #e8edef}th,small{font-size:12px;color:#577080}td:first-child,th:first-child{padding-left:19px}td small{display:block;margin-top:5px}tr{cursor:pointer}.active{background:#e8f4f2;box-shadow:inset 4px 0 #147e6b}i{font-style:normal;padding:5px 8px;border-radius:6px;font-size:12px}.s0{color:#086449;background:#daf5e9}.s1{color:#86510a;background:#fff0d6}.s2{color:#963d42;background:#fbe9e9}h2{font-size:22px;margin:12px 0}a{color:#10685f}aside{padding:24px}aside p{font-size:14px}#summary{padding:18px;font-weight:bold}th{background:#f8fafb}footer{margin:16px 0;color:#516675;line-height:1.6}#weight{width:85px}
+</style>
+<header>◩　VENTURE PIPELINE <span>PHYSICAL AI　 /　 US</span></header>
+<main><button id="csv">Скачать CSV ↓</button><h1>Первичный отбор</h1>
+<p>Только рынок США　 /　 Повторный основатель　 /　 Оценка post-money до $50 млн включительно</p>
+<section><select id="stage"><option>Все решения</option><option>В работу</option><option>Проверить</option><option>Отказ</option></select>
+<label>Лимит <input id="cap" type="range" min="10" max="50" value="50"><b id="limit"></b></label>
+<label>Вес спроса <input id="weight" type="range" value="60" step="10"><b id="w"></b></label>
+<label><input type="checkbox" id="real"> Только YC</label><button id="reset">Сбросить</button></section>
+<div class="grid"><article><div id="summary"></div><table><thead><tr><th>Компания</th><th>США</th><th>Repeat</th><th>$ млн</th><th>Балл</th><th>Решение</th></tr></thead><tbody id="rows"></tbody></table></article><aside id="card"></aside></div>
+<footer>Балл = спрос × вес спроса + готовность продукта × оставшийся вес. Обе оценки по шкале 0–100, только для прошедших фильтры.<br>«?» означает отсутствие подтверждения. YC — заявления компаний на 25.12.2026. Учебные строки полностью вымышлены.</footer></main>
+<script>
+const $=id=>document.getElementById(id), data=[
+['Bayworks',null,null,null,0,0,'Автосервис','Компания сообщает о работе с крупным дилером в США. Запросить географию выручки и план продаж на год.','bayworks'],
+['Odin Robotics',null,null,null,0,0,'Промышленные роботы','CEO указывает GirlsCanCode. Проверить, был ли это самостоятельный коммерческий проект с клиентами.','odin-robotics'],
+['Nines',null,null,null,0,0,'Дата-центры','Роботы для обслуживания серверов. Уточнить, где проходят пилоты и кто подписывает контракты.','nines'],
+['Demo A',1,1,32,90,60,'Склад','Платные пилоты у трёх клиентов. Проверить переход на годовые договоры.'],
+['Demo B',1,1,50,60,95,'Контроль качества','Готовая система, один покупатель. Проверить концентрацию выручки.'],
+['Demo C',1,1,58,99,95,'Логистика','Вернуться при пересмотре цены.'],
+['Demo D',0,0,20,76,80,'Сборка','Есть продажи в ЕС. Команда впервые строит компанию.']];
+const labels=['В работу','Проверить','Отказ'],yn=x=>x==null?'?':x?'Да':'Нет';
+let current,visible;
+function render(){
+let cap=+$('cap').value,w=+$('weight').value;
+$('limit').textContent='$'+cap+'M';$('w').textContent=w+'%';
+visible=data.map(([name,u,r,v,d,t,sector,note,url])=>{
+let why=[u===0?'Другие рынки':u===null?'Уточнить рынок':'',r===0?'Нет повторного основателя':r===null?'Проверить прошлую компанию':'',v>cap?'Оценка выше лимита':v===null?'Запросить оценку':''].filter(Boolean);
+let s=u===0||r===0||v>cap?2:why.length?1:0;
+return {name,u:yn(u),r:yn(r),v:v??'?',score:s?'—':Math.round((d*w+t*(100-w))/100),s,why:why.join(' · '),note,url,d,t,sector}
+}).filter(x=>(!$('real').checked||x.url)&&(!$('stage').selectedIndex||$('stage').selectedIndex===x.s+1)).sort((a,b)=>a.s-b.s||(b.score-a.score));
+if(!visible.some(x=>x.name===current))current=visible[0]?.name;
+$('summary').textContent='Показано '+visible.length+' из '+data.length+'　 /　 '+labels.map((l,i)=>l+' '+visible.filter(x=>x.s===i).length).join('　 ');
+$('rows').innerHTML=visible.map((x,i)=>'<tr onclick="current=visible['+i+'].name;render()" class="'+(current===x.name?'active':'')+'"><td><b>'+x.name+'</b><small>'+(x.url?'YC':'Учебный пример')+'</small></td>'+[x.u,x.r,x.v,x.score].map(y=>'<td>'+y+'</td>').join('')+'<td><i class="s'+x.s+'">'+labels[x.s]+'</i></td></tr>').join('');
+let x=visible.find(x=>x.name===current);
+$('card').innerHTML=x?'<small>'+x.sector+'</small><h2>'+x.name+'</h2><p>'+ (x.why||'Все три критерия выполнены. Спрос '+x.d+'/100, продукт '+x.t+'/100.')+'</p><b>Следующий шаг</b><p>'+x.note+'</p>'+(x.url?'<a target="_blank" rel="noopener" href="https://www.ycombinator.com/companies/'+x.url+'">Профиль YC ↗</a>':'<small>Учебный пример</small>'):'Нет совпадений. Измените фильтры.'}
+document.querySelector('section').oninput=render;
+$('reset').onclick=()=>{$('stage').selectedIndex=0;$('cap').value=50;$('weight').value=60;$('real').checked=false;current=null;render()};
+$('csv').onclick=()=>{let a=document.createElement('a');a.download='pipeline.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+[['Компания','Источник','США','Repeat','Оценка млн','Балл','Решение','Причина','Лимит','Вес спроса %'],...visible.map(x=>[x.name,x.url?'https://www.ycombinator.com/companies/'+x.url:'Демо',x.u,x.r,x.v,x.score,labels[x.s],x.why,$('cap').value,$('weight').value])].map(r=>r.join(';')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};render()
+</script></html>
