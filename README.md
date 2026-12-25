@@ -1,6 +1,6 @@
 # Venture Pipeline Screener
 
-[**Запустить прототип в браузере**](https://rawcdn.githack.com/AntonPankinkld/venture-pipeline/3be3641cdd98a53429c58f0237f4583aba67c9d1/index.html) · RawGitHack
+[**Запустить прототип в браузере**](https://rawcdn.githack.com/AntonPankinkld/venture-pipeline/88472f9a9554212f273d5b2733af5232a034ae85/index.html) · RawGitHack
 
 Скачайте index.html и откройте в браузере на компьютере. Сборка и ключи API не нужны. Данные статические, изменения действуют до перезагрузки.
 
