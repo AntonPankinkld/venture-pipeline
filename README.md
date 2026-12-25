@@ -1,5 +1,7 @@
 # Venture Pipeline Screener
 
+[**Запустить прототип в браузере**](https://rawcdn.githack.com/AntonPankinkld/venture-pipeline/3be3641cdd98a53429c58f0237f4583aba67c9d1/index.html) · RawGitHack
+
 Скачайте index.html и откройте в браузере на компьютере. Сборка и ключи API не нужны. Данные статические, изменения действуют до перезагрузки.
 
 1. Уменьшите лимит с $50 млн до $49 млн. Demo B перейдёт в отказ.
